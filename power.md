@@ -116,7 +116,7 @@ residual variance to vary as a power function of baseline counts.
 The fitted residual variance was:
 
 $$
-\operatorname{Var}(\epsilon_j \mid B_j)
+\mathrm{Var}(\epsilon_j \mid B_j)
 = 0.565^2(B_j + 0.5)^{-0.442}
 $$
 
