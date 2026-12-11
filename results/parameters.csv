@@ -1,0 +1,2 @@
+intercept_H2,baseline_coef,sigma,delta,weight_exp,cc,mean_baseline,median_baseline,n_clusters,dropout_prob,seed,nsim,candidate_pairs,retain_fraction,correction
+0.5357323659074004,0.9106660174030924,0.5651485744027076,-0.22102710329886577,0.44205420659773154,0.5,87.53549350174694,77.87902680719199,26,0,1995,10000,1000,0.1,always

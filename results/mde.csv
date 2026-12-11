@@ -1,0 +1,7 @@
+design,method,MDE_RR_90,MDE_increase_pct
+constrained,inverse_variance,1.3558576051779938,35.58576051779938
+constrained,negative_binomial,1.3643846153846153,36.43846153846153
+constrained,unweighted,1.387136563876652,38.713656387665196
+unrestricted,inverse_variance,1.367037037037037,36.7037037037037
+unrestricted,negative_binomial,1.3733999999999997,37.339999999999975
+unrestricted,unweighted,1.3965811965811965,39.65811965811965

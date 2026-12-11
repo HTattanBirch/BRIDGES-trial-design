@@ -1,0 +1,521 @@
+set_id,position,la_code,la_name,baseline_quits
+1,1,E06000004,Stockton-on-Tees,11
+1,2,E06000016,Leicester,154
+1,3,E06000021,Stoke-on-Trent,41
+1,4,E06000024,North Somerset,18
+1,5,E06000025,South Gloucestershire,25
+1,6,E06000043,Brighton and Hove,39
+1,7,E06000044,Portsmouth,43
+1,8,E06000061,North Northamptonshire,73
+1,9,E08000003,Manchester,99
+1,10,E08000026,Coventry,121
+1,11,E08000027,Dudley,20
+1,12,E08000031,Wolverhampton,17
+1,13,E08000032,Bradford,103
+1,14,E08000034,Kirklees,26
+1,15,E08000035,Leeds,106
+1,16,E09000004,Bexley,49
+1,17,E09000006,Bromley,47
+1,18,E09000007,Camden,213
+1,19,E09000011,Greenwich,162
+1,20,E09000014,Haringey,207
+1,21,E09000022,Lambeth,152
+1,22,E09000026,Redbridge,133
+1,23,E09000032,Wandsworth,123
+1,24,E10000013,Gloucestershire,53
+1,25,E10000017,Lancashire,120
+1,26,E10000019,Lincolnshire,191
+2,1,E06000001,Hartlepool,5
+2,2,E06000015,Derby,77
+2,3,E06000021,Stoke-on-Trent,41
+2,4,E06000023,"Bristol, City of",129
+2,5,E06000024,North Somerset,18
+2,6,E06000033,Southend-on-Sea,30
+2,7,E06000061,North Northamptonshire,73
+2,8,E08000026,Coventry,121
+2,9,E08000027,Dudley,20
+2,10,E08000031,Wolverhampton,17
+2,11,E08000033,Calderdale,21
+2,12,E08000034,Kirklees,26
+2,13,E08000036,Wakefield,43
+2,14,E08000039,Sheffield,122
+2,15,E09000003,Barnet,186
+2,16,E09000009,Ealing,140
+2,17,E09000011,Greenwich,162
+2,18,E09000014,Haringey,207
+2,19,E09000022,Lambeth,152
+2,20,E09000024,Merton,52
+2,21,E09000026,Redbridge,133
+2,22,E09000027,Richmond upon Thames,25
+2,23,E10000017,Lancashire,120
+2,24,E10000019,Lincolnshire,191
+2,25,E10000028,Staffordshire,82
+2,26,E10000031,Warwickshire,64
+3,1,E06000004,Stockton-on-Tees,11
+3,2,E06000010,"Kingston upon Hull, City of",63
+3,3,E06000016,Leicester,154
+3,4,E06000023,"Bristol, City of",129
+3,5,E06000025,South Gloucestershire,25
+3,6,E06000034,Thurrock,58
+3,7,E06000062,West Northamptonshire,127
+3,8,E06000065,North Yorkshire,26
+3,9,E08000003,Manchester,99
+3,10,E08000026,Coventry,121
+3,11,E08000027,Dudley,20
+3,12,E08000032,Bradford,103
+3,13,E08000034,Kirklees,26
+3,14,E08000035,Leeds,106
+3,15,E09000002,Barking and Dagenham,111
+3,16,E09000003,Barnet,186
+3,17,E09000006,Bromley,47
+3,18,E09000009,Ealing,140
+3,19,E09000012,Hackney,170
+3,20,E09000017,Hillingdon,101
+3,21,E09000023,Lewisham,178
+3,22,E09000024,Merton,52
+3,23,E09000026,Redbridge,133
+3,24,E09000027,Richmond upon Thames,25
+3,25,E10000013,Gloucestershire,53
+3,26,E10000032,West Sussex,116
+4,1,E06000010,"Kingston upon Hull, City of",63
+4,2,E06000015,Derby,77
+4,3,E06000021,Stoke-on-Trent,41
+4,4,E06000023,"Bristol, City of",129
+4,5,E06000025,South Gloucestershire,25
+4,6,E06000033,Southend-on-Sea,30
+4,7,E06000043,Brighton and Hove,39
+4,8,E06000044,Portsmouth,43
+4,9,E06000062,West Northamptonshire,127
+4,10,E06000065,North Yorkshire,26
+4,11,E08000003,Manchester,99
+4,12,E08000026,Coventry,121
+4,13,E08000027,Dudley,20
+4,14,E08000032,Bradford,103
+4,15,E08000033,Calderdale,21
+4,16,E08000034,Kirklees,26
+4,17,E09000003,Barnet,186
+4,18,E09000007,Camden,213
+4,19,E09000008,Croydon,82
+4,20,E09000017,Hillingdon,101
+4,21,E09000023,Lewisham,178
+4,22,E09000026,Redbridge,133
+4,23,E09000028,Southwark,161
+4,24,E09000031,Waltham Forest,86
+4,25,E10000013,Gloucestershire,53
+4,26,E10000028,Staffordshire,82
+5,1,E06000005,Darlington,14
+5,2,E06000015,Derby,77
+5,3,E06000021,Stoke-on-Trent,41
+5,4,E06000025,South Gloucestershire,25
+5,5,E06000044,Portsmouth,43
+5,6,E06000062,West Northamptonshire,127
+5,7,E06000065,North Yorkshire,26
+5,8,E08000003,Manchester,99
+5,9,E08000017,Doncaster,57
+5,10,E08000031,Wolverhampton,17
+5,11,E08000034,Kirklees,26
+5,12,E08000036,Wakefield,43
+5,13,E08000039,Sheffield,122
+5,14,E09000002,Barking and Dagenham,111
+5,15,E09000006,Bromley,47
+5,16,E09000007,Camden,213
+5,17,E09000008,Croydon,82
+5,18,E09000009,Ealing,140
+5,19,E09000011,Greenwich,162
+5,20,E09000012,Hackney,170
+5,21,E09000014,Haringey,207
+5,22,E09000024,Merton,52
+5,23,E09000028,Southwark,161
+5,24,E09000031,Waltham Forest,86
+5,25,E10000013,Gloucestershire,53
+5,26,E10000028,Staffordshire,82
+6,1,E06000001,Hartlepool,5
+6,2,E06000010,"Kingston upon Hull, City of",63
+6,3,E06000015,Derby,77
+6,4,E06000024,North Somerset,18
+6,5,E06000033,Southend-on-Sea,30
+6,6,E06000044,Portsmouth,43
+6,7,E06000061,North Northamptonshire,73
+6,8,E06000062,West Northamptonshire,127
+6,9,E08000003,Manchester,99
+6,10,E08000017,Doncaster,57
+6,11,E08000026,Coventry,121
+6,12,E08000027,Dudley,20
+6,13,E08000031,Wolverhampton,17
+6,14,E08000032,Bradford,103
+6,15,E08000036,Wakefield,43
+6,16,E08000039,Sheffield,122
+6,17,E09000002,Barking and Dagenham,111
+6,18,E09000004,Bexley,49
+6,19,E09000012,Hackney,170
+6,20,E09000014,Haringey,207
+6,21,E09000024,Merton,52
+6,22,E09000026,Redbridge,133
+6,23,E09000032,Wandsworth,123
+6,24,E10000003,Cambridgeshire,78
+6,25,E10000028,Staffordshire,82
+6,26,E10000032,West Sussex,116
+7,1,E06000004,Stockton-on-Tees,11
+7,2,E06000005,Darlington,14
+7,3,E06000010,"Kingston upon Hull, City of",63
+7,4,E06000024,North Somerset,18
+7,5,E06000033,Southend-on-Sea,30
+7,6,E06000034,Thurrock,58
+7,7,E06000043,Brighton and Hove,39
+7,8,E06000044,Portsmouth,43
+7,9,E06000061,North Northamptonshire,73
+7,10,E06000062,West Northamptonshire,127
+7,11,E06000065,North Yorkshire,26
+7,12,E08000003,Manchester,99
+7,13,E08000017,Doncaster,57
+7,14,E08000027,Dudley,20
+7,15,E08000031,Wolverhampton,17
+7,16,E08000033,Calderdale,21
+7,17,E08000039,Sheffield,122
+7,18,E09000003,Barnet,186
+7,19,E09000006,Bromley,47
+7,20,E09000017,Hillingdon,101
+7,21,E09000024,Merton,52
+7,22,E09000027,Richmond upon Thames,25
+7,23,E09000028,Southwark,161
+7,24,E09000032,Wandsworth,123
+7,25,E10000017,Lancashire,120
+7,26,E10000032,West Sussex,116
+8,1,E06000001,Hartlepool,5
+8,2,E06000010,"Kingston upon Hull, City of",63
+8,3,E06000016,Leicester,154
+8,4,E06000021,Stoke-on-Trent,41
+8,5,E06000023,"Bristol, City of",129
+8,6,E06000025,South Gloucestershire,25
+8,7,E06000033,Southend-on-Sea,30
+8,8,E06000043,Brighton and Hove,39
+8,9,E06000061,North Northamptonshire,73
+8,10,E06000065,North Yorkshire,26
+8,11,E08000017,Doncaster,57
+8,12,E08000026,Coventry,121
+8,13,E08000032,Bradford,103
+8,14,E08000033,Calderdale,21
+8,15,E08000034,Kirklees,26
+8,16,E08000035,Leeds,106
+8,17,E08000039,Sheffield,122
+8,18,E09000008,Croydon,82
+8,19,E09000011,Greenwich,162
+8,20,E09000014,Haringey,207
+8,21,E09000027,Richmond upon Thames,25
+8,22,E09000031,Waltham Forest,86
+8,23,E09000032,Wandsworth,123
+8,24,E10000003,Cambridgeshire,78
+8,25,E10000019,Lincolnshire,191
+8,26,E10000032,West Sussex,116
+9,1,E06000001,Hartlepool,5
+9,2,E06000004,Stockton-on-Tees,11
+9,3,E06000010,"Kingston upon Hull, City of",63
+9,4,E06000021,Stoke-on-Trent,41
+9,5,E06000023,"Bristol, City of",129
+9,6,E06000024,North Somerset,18
+9,7,E06000025,South Gloucestershire,25
+9,8,E06000034,Thurrock,58
+9,9,E06000043,Brighton and Hove,39
+9,10,E06000044,Portsmouth,43
+9,11,E06000065,North Yorkshire,26
+9,12,E08000003,Manchester,99
+9,13,E08000026,Coventry,121
+9,14,E08000031,Wolverhampton,17
+9,15,E09000003,Barnet,186
+9,16,E09000007,Camden,213
+9,17,E09000011,Greenwich,162
+9,18,E09000012,Hackney,170
+9,19,E09000014,Haringey,207
+9,20,E09000023,Lewisham,178
+9,21,E09000024,Merton,52
+9,22,E09000026,Redbridge,133
+9,23,E09000028,Southwark,161
+9,24,E10000017,Lancashire,120
+9,25,E10000031,Warwickshire,64
+9,26,E10000032,West Sussex,116
+10,1,E06000001,Hartlepool,5
+10,2,E06000016,Leicester,154
+10,3,E06000024,North Somerset,18
+10,4,E06000025,South Gloucestershire,25
+10,5,E06000044,Portsmouth,43
+10,6,E06000061,North Northamptonshire,73
+10,7,E08000003,Manchester,99
+10,8,E08000026,Coventry,121
+10,9,E08000027,Dudley,20
+10,10,E08000031,Wolverhampton,17
+10,11,E08000033,Calderdale,21
+10,12,E08000034,Kirklees,26
+10,13,E08000035,Leeds,106
+10,14,E08000039,Sheffield,122
+10,15,E09000003,Barnet,186
+10,16,E09000008,Croydon,82
+10,17,E09000009,Ealing,140
+10,18,E09000011,Greenwich,162
+10,19,E09000012,Hackney,170
+10,20,E09000017,Hillingdon,101
+10,21,E09000022,Lambeth,152
+10,22,E09000024,Merton,52
+10,23,E09000026,Redbridge,133
+10,24,E09000027,Richmond upon Thames,25
+10,25,E09000031,Waltham Forest,86
+10,26,E10000031,Warwickshire,64
+11,1,E06000001,Hartlepool,5
+11,2,E06000015,Derby,77
+11,3,E06000021,Stoke-on-Trent,41
+11,4,E06000024,North Somerset,18
+11,5,E06000044,Portsmouth,43
+11,6,E06000061,North Northamptonshire,73
+11,7,E06000065,North Yorkshire,26
+11,8,E08000003,Manchester,99
+11,9,E08000017,Doncaster,57
+11,10,E08000031,Wolverhampton,17
+11,11,E08000032,Bradford,103
+11,12,E08000034,Kirklees,26
+11,13,E08000039,Sheffield,122
+11,14,E09000003,Barnet,186
+11,15,E09000004,Bexley,49
+11,16,E09000006,Bromley,47
+11,17,E09000011,Greenwich,162
+11,18,E09000017,Hillingdon,101
+11,19,E09000022,Lambeth,152
+11,20,E09000023,Lewisham,178
+11,21,E09000026,Redbridge,133
+11,22,E09000031,Waltham Forest,86
+11,23,E10000003,Cambridgeshire,78
+11,24,E10000017,Lancashire,120
+11,25,E10000028,Staffordshire,82
+11,26,E10000032,West Sussex,116
+12,1,E06000001,Hartlepool,5
+12,2,E06000005,Darlington,14
+12,3,E06000010,"Kingston upon Hull, City of",63
+12,4,E06000021,Stoke-on-Trent,41
+12,5,E06000024,North Somerset,18
+12,6,E06000025,South Gloucestershire,25
+12,7,E06000034,Thurrock,58
+12,8,E06000043,Brighton and Hove,39
+12,9,E06000065,North Yorkshire,26
+12,10,E08000017,Doncaster,57
+12,11,E08000027,Dudley,20
+12,12,E08000031,Wolverhampton,17
+12,13,E08000032,Bradford,103
+12,14,E08000035,Leeds,106
+12,15,E09000002,Barking and Dagenham,111
+12,16,E09000003,Barnet,186
+12,17,E09000004,Bexley,49
+12,18,E09000005,Brent,63
+12,19,E09000007,Camden,213
+12,20,E09000008,Croydon,82
+12,21,E09000011,Greenwich,162
+12,22,E09000017,Hillingdon,101
+12,23,E09000024,Merton,52
+12,24,E09000027,Richmond upon Thames,25
+12,25,E09000032,Wandsworth,123
+12,26,E10000019,Lincolnshire,191
+13,1,E06000001,Hartlepool,5
+13,2,E06000004,Stockton-on-Tees,11
+13,3,E06000005,Darlington,14
+13,4,E06000015,Derby,77
+13,5,E06000033,Southend-on-Sea,30
+13,6,E06000043,Brighton and Hove,39
+13,7,E08000003,Manchester,99
+13,8,E08000032,Bradford,103
+13,9,E08000033,Calderdale,21
+13,10,E08000034,Kirklees,26
+13,11,E09000002,Barking and Dagenham,111
+13,12,E09000003,Barnet,186
+13,13,E09000007,Camden,213
+13,14,E09000008,Croydon,82
+13,15,E09000009,Ealing,140
+13,16,E09000014,Haringey,207
+13,17,E09000017,Hillingdon,101
+13,18,E09000023,Lewisham,178
+13,19,E09000024,Merton,52
+13,20,E09000028,Southwark,161
+13,21,E10000003,Cambridgeshire,78
+13,22,E10000013,Gloucestershire,53
+13,23,E10000017,Lancashire,120
+13,24,E10000019,Lincolnshire,191
+13,25,E10000028,Staffordshire,82
+13,26,E10000032,West Sussex,116
+14,1,E06000005,Darlington,14
+14,2,E06000015,Derby,77
+14,3,E06000016,Leicester,154
+14,4,E06000024,North Somerset,18
+14,5,E06000065,North Yorkshire,26
+14,6,E08000026,Coventry,121
+14,7,E08000031,Wolverhampton,17
+14,8,E08000032,Bradford,103
+14,9,E08000033,Calderdale,21
+14,10,E08000034,Kirklees,26
+14,11,E08000039,Sheffield,122
+14,12,E09000003,Barnet,186
+14,13,E09000006,Bromley,47
+14,14,E09000008,Croydon,82
+14,15,E09000011,Greenwich,162
+14,16,E09000012,Hackney,170
+14,17,E09000022,Lambeth,152
+14,18,E09000023,Lewisham,178
+14,19,E09000024,Merton,52
+14,20,E09000026,Redbridge,133
+14,21,E09000028,Southwark,161
+14,22,E09000031,Waltham Forest,86
+14,23,E10000003,Cambridgeshire,78
+14,24,E10000013,Gloucestershire,53
+14,25,E10000031,Warwickshire,64
+14,26,E10000032,West Sussex,116
+15,1,E06000005,Darlington,14
+15,2,E06000010,"Kingston upon Hull, City of",63
+15,3,E06000015,Derby,77
+15,4,E06000021,Stoke-on-Trent,41
+15,5,E06000023,"Bristol, City of",129
+15,6,E06000034,Thurrock,58
+15,7,E08000031,Wolverhampton,17
+15,8,E08000034,Kirklees,26
+15,9,E08000036,Wakefield,43
+15,10,E08000039,Sheffield,122
+15,11,E09000002,Barking and Dagenham,111
+15,12,E09000004,Bexley,49
+15,13,E09000005,Brent,63
+15,14,E09000006,Bromley,47
+15,15,E09000009,Ealing,140
+15,16,E09000011,Greenwich,162
+15,17,E09000017,Hillingdon,101
+15,18,E09000022,Lambeth,152
+15,19,E09000027,Richmond upon Thames,25
+15,20,E09000028,Southwark,161
+15,21,E09000031,Waltham Forest,86
+15,22,E10000003,Cambridgeshire,78
+15,23,E10000017,Lancashire,120
+15,24,E10000019,Lincolnshire,191
+15,25,E10000031,Warwickshire,64
+15,26,E10000032,West Sussex,116
+16,1,E06000005,Darlington,14
+16,2,E06000010,"Kingston upon Hull, City of",63
+16,3,E06000015,Derby,77
+16,4,E06000016,Leicester,154
+16,5,E06000023,"Bristol, City of",129
+16,6,E06000033,Southend-on-Sea,30
+16,7,E06000034,Thurrock,58
+16,8,E06000043,Brighton and Hove,39
+16,9,E06000044,Portsmouth,43
+16,10,E06000065,North Yorkshire,26
+16,11,E08000017,Doncaster,57
+16,12,E08000027,Dudley,20
+16,13,E08000034,Kirklees,26
+16,14,E09000003,Barnet,186
+16,15,E09000006,Bromley,47
+16,16,E09000007,Camden,213
+16,17,E09000009,Ealing,140
+16,18,E09000011,Greenwich,162
+16,19,E09000014,Haringey,207
+16,20,E09000017,Hillingdon,101
+16,21,E09000022,Lambeth,152
+16,22,E09000028,Southwark,161
+16,23,E10000013,Gloucestershire,53
+16,24,E10000017,Lancashire,120
+16,25,E10000019,Lincolnshire,191
+16,26,E10000032,West Sussex,116
+17,1,E06000004,Stockton-on-Tees,11
+17,2,E06000005,Darlington,14
+17,3,E06000010,"Kingston upon Hull, City of",63
+17,4,E06000021,Stoke-on-Trent,41
+17,5,E06000033,Southend-on-Sea,30
+17,6,E06000034,Thurrock,58
+17,7,E06000043,Brighton and Hove,39
+17,8,E06000044,Portsmouth,43
+17,9,E06000061,North Northamptonshire,73
+17,10,E06000065,North Yorkshire,26
+17,11,E08000032,Bradford,103
+17,12,E08000033,Calderdale,21
+17,13,E08000035,Leeds,106
+17,14,E08000036,Wakefield,43
+17,15,E08000039,Sheffield,122
+17,16,E09000002,Barking and Dagenham,111
+17,17,E09000004,Bexley,49
+17,18,E09000008,Croydon,82
+17,19,E09000014,Haringey,207
+17,20,E09000017,Hillingdon,101
+17,21,E09000024,Merton,52
+17,22,E09000027,Richmond upon Thames,25
+17,23,E09000031,Waltham Forest,86
+17,24,E10000003,Cambridgeshire,78
+17,25,E10000013,Gloucestershire,53
+17,26,E10000017,Lancashire,120
+18,1,E06000001,Hartlepool,5
+18,2,E06000005,Darlington,14
+18,3,E06000015,Derby,77
+18,4,E06000016,Leicester,154
+18,5,E06000021,Stoke-on-Trent,41
+18,6,E06000024,North Somerset,18
+18,7,E06000025,South Gloucestershire,25
+18,8,E06000043,Brighton and Hove,39
+18,9,E06000062,West Northamptonshire,127
+18,10,E08000027,Dudley,20
+18,11,E08000033,Calderdale,21
+18,12,E08000036,Wakefield,43
+18,13,E09000002,Barking and Dagenham,111
+18,14,E09000003,Barnet,186
+18,15,E09000004,Bexley,49
+18,16,E09000008,Croydon,82
+18,17,E09000009,Ealing,140
+18,18,E09000014,Haringey,207
+18,19,E09000022,Lambeth,152
+18,20,E09000023,Lewisham,178
+18,21,E09000024,Merton,52
+18,22,E09000026,Redbridge,133
+18,23,E09000027,Richmond upon Thames,25
+18,24,E09000031,Waltham Forest,86
+18,25,E10000019,Lincolnshire,191
+18,26,E10000032,West Sussex,116
+19,1,E06000001,Hartlepool,5
+19,2,E06000021,Stoke-on-Trent,41
+19,3,E06000023,"Bristol, City of",129
+19,4,E06000024,North Somerset,18
+19,5,E06000025,South Gloucestershire,25
+19,6,E06000033,Southend-on-Sea,30
+19,7,E06000043,Brighton and Hove,39
+19,8,E06000044,Portsmouth,43
+19,9,E06000062,West Northamptonshire,127
+19,10,E08000017,Doncaster,57
+19,11,E08000031,Wolverhampton,17
+19,12,E08000033,Calderdale,21
+19,13,E08000035,Leeds,106
+19,14,E08000036,Wakefield,43
+19,15,E09000002,Barking and Dagenham,111
+19,16,E09000004,Bexley,49
+19,17,E09000008,Croydon,82
+19,18,E09000009,Ealing,140
+19,19,E09000022,Lambeth,152
+19,20,E09000023,Lewisham,178
+19,21,E09000024,Merton,52
+19,22,E09000031,Waltham Forest,86
+19,23,E10000017,Lancashire,120
+19,24,E10000028,Staffordshire,82
+19,25,E10000031,Warwickshire,64
+19,26,E10000032,West Sussex,116
+20,1,E06000005,Darlington,14
+20,2,E06000010,"Kingston upon Hull, City of",63
+20,3,E06000015,Derby,77
+20,4,E06000023,"Bristol, City of",129
+20,5,E06000024,North Somerset,18
+20,6,E06000033,Southend-on-Sea,30
+20,7,E06000034,Thurrock,58
+20,8,E06000044,Portsmouth,43
+20,9,E06000061,North Northamptonshire,73
+20,10,E06000062,West Northamptonshire,127
+20,11,E06000065,North Yorkshire,26
+20,12,E08000003,Manchester,99
+20,13,E08000017,Doncaster,57
+20,14,E08000026,Coventry,121
+20,15,E08000035,Leeds,106
+20,16,E08000036,Wakefield,43
+20,17,E09000002,Barking and Dagenham,111
+20,18,E09000004,Bexley,49
+20,19,E09000006,Bromley,47
+20,20,E09000007,Camden,213
+20,21,E09000008,Croydon,82
+20,22,E09000012,Hackney,170
+20,23,E09000017,Hillingdon,101
+20,24,E09000022,Lambeth,152
+20,25,E09000031,Waltham Forest,86
+20,26,E10000032,West Sussex,116
