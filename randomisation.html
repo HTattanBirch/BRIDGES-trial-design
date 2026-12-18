@@ -357,7 +357,7 @@ display: none;
 <div id="rationale" class="section level2">
 <h2>Rationale</h2>
 <p>Baseline quit counts are strongly predictive of subsequent quit
-counts (correlations of 0.95–0.97 on the log scale). Given the
+counts (correlations of 0.95-0.97 on the log scale). Given the
 relatively small number of clusters in BRIDGES, unrestricted
 randomisation could result in substantial differences in baseline quit
 counts between trial arms.</p>
@@ -368,15 +368,15 @@ proposed analysis.</p>
 </div>
 <div id="randomisation-procedure" class="section level2">
 <h2>Randomisation procedure</h2>
-<p>We selected 20 sets of 26 local authorities from the 55 potential
+<p>We selected 20 sets of 30 local authorities from the 55 potential
 trial services with available recent historical data. This allowed us to
 evaluate the procedure across different combinations of services rather
 than relying on a single example. Local authorities could appear in more
 than one set.</p>
 <p>For each set, we:</p>
 <ol style="list-style-type: decimal">
-<li>Enumerated all 10,400,600 possible allocations of 26 clusters to two
-groups of 13.</li>
+<li>Enumerated all 155,117,520 possible allocations of 30 clusters to
+two groups of 15.</li>
 <li>Calculated the absolute difference between trial arms in mean
 log-transformed baseline quit counts (log(count + 0.5)).</li>
 <li>Retained the 10% of allocations with the smallest differences,
@@ -385,6 +385,12 @@ including any ties at the threshold.</li>
 <p>In the trial, one allocation will be selected at random from the
 eligible allocations, with each allocation having an equal probability
 of selection.</p>
+<p>The checks were repeated under both the main and 25%-lower expected
+migrant-count scenarios, using the same sets of local authorities.
+Baseline counts were generated as integer binomial migrant counts within
+ethnic groups, as in the updated power simulation. The audit remains
+exact, using complementary allocations and cumulative counts to avoid
+constructing the full eligible-allocation matrix.</p>
 </div>
 <div id="baseline-balance-and-allocation-probabilities" class="section level2">
 <h2>Baseline balance and allocation probabilities</h2>
@@ -394,54 +400,65 @@ also whether the restriction resulted in unequal or overly dependent
 treatment allocation probabilities.</p>
 <table>
 <colgroup>
-<col width="42%" />
-<col width="57%" />
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
 </colgroup>
 <thead>
 <tr class="header">
 <th>Diagnostic</th>
-<th align="right">Result across 20 sets</th>
+<th>Main: result across 20 sets</th>
+<th>Lower counts: result across 20 sets</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>Possible allocations per set</td>
-<td align="right">10,400,600</td>
+<td>155,117,520</td>
+<td>155,117,520</td>
 </tr>
 <tr class="even">
 <td>Eligible allocations per set</td>
-<td align="right">1,040,060–1,040,062</td>
+<td>15,511,752-15,511,780</td>
+<td>15,511,752-15,511,836</td>
 </tr>
 <tr class="odd">
 <td>Probability of each LA receiving the intervention</td>
-<td align="right">50%</td>
+<td>50%</td>
+<td>50%</td>
 </tr>
 <tr class="even">
 <td>Probability of any two LAs being allocated to the same arm</td>
-<td align="right">30.6–60.3%</td>
+<td>18.7-60.1%</td>
+<td>11.6-66.8%</td>
 </tr>
 <tr class="odd">
 <td>Pairs of LAs always allocated together or apart</td>
-<td align="right">0</td>
+<td>0</td>
+<td>0</td>
 </tr>
 <tr class="even">
 <td>Mean absolute baseline imbalance: unrestricted</td>
-<td align="right">0.2645</td>
+<td>0.2573</td>
+<td>0.2590</td>
 </tr>
 <tr class="odd">
 <td>Mean absolute baseline imbalance: constrained</td>
-<td align="right">0.0213</td>
+<td>0.0208</td>
+<td>0.0210</td>
 </tr>
 <tr class="even">
 <td>Reduction in mean absolute baseline imbalance</td>
-<td align="right">92.0%</td>
+<td>91.9%</td>
+<td>91.9%</td>
 </tr>
 </tbody>
 </table>
 <div id="does-restricting-randomisation-improve-baseline-balance" class="section level3">
 <h3>Does restricting randomisation improve baseline balance?</h3>
 <p>Covariate-constrained randomisation reduced the mean absolute
-difference in log baseline quit counts between trial arms by 92%.</p>
+difference in log baseline quit counts between trial arms by 91.9% in
+the main scenario and 91.9% in the lower-count scenario.</p>
 </div>
 <div id="does-each-cluster-have-an-equal-probability-of-receiving-the-intervention" class="section level3">
 <h3>Does each cluster have an equal probability of receiving the
@@ -454,15 +471,16 @@ intervention.</p>
 <div id="does-the-restriction-make-allocations-overly-dependent-on-one-another" class="section level3">
 <h3>Does the restriction make allocations overly dependent on one
 another?</h3>
-<p>Under unrestricted randomisation of 26 clusters, the probability of
-any two clusters being allocated to the same arm is 48% (12/25).</p>
+<p>Under unrestricted randomisation of 30 clusters, the probability of
+any two clusters being allocated to the same arm is 48.3% (14/29).</p>
 <p>Under constrained randomisation, these probabilities varied between
-30.6% and 60.3%. Some pairs were therefore more or less likely to be
-allocated together, reflecting the restriction imposed to improve
+18.7% and 60.1% in the main scenario, and between 11.6% and 66.8% in the
+lower-count scenario. Some pairs were therefore more or less likely to
+be allocated together, reflecting the restriction imposed to improve
 baseline balance.</p>
 <p>However, no pairs of local authorities were always allocated to the
-same or opposite arms, and more than one million possible allocations
-remained eligible in each of the 20 sets examined.</p>
+same or opposite arms, and more than 15 million possible allocations
+remained eligible in each of the 20 sets examined in both scenarios.</p>
 <p>These findings indicate that substantial improvements in baseline
 balance can be achieved without excessively restricting treatment
 allocation.</p>
@@ -478,84 +496,88 @@ sensitivity analyses.</p>
 allocations in each simulated trial, we sampled 1,000 pairs of
 allocations, each consisting of an allocation and its reverse, and
 retained the best-balanced 10%.</p>
-<table>
+<table style="width:100%;">
 <colgroup>
-<col width="11%" />
-<col width="11%" />
-<col width="15%" />
-<col width="15%" />
-<col width="15%" />
-<col width="15%" />
-<col width="15%" />
+<col width="14%" />
+<col width="14%" />
+<col width="14%" />
+<col width="14%" />
+<col width="14%" />
+<col width="14%" />
+<col width="14%" />
 </colgroup>
 <thead>
 <tr class="header">
 <th>Analysis</th>
 <th>Randomisation</th>
-<th align="right">Type I error</th>
-<th align="right">Coverage (RR=1)</th>
-<th align="right">Power (RR=1.36)</th>
-<th align="right">Coverage (RR=1.36)</th>
-<th align="right">Mean estimated RR (true RR=1.36)</th>
+<th>Type I error</th>
+<th>Coverage (RR=1)</th>
+<th>Power (RR=1.38)</th>
+<th>Coverage (RR=1.38)</th>
+<th>Geometric mean estimated RR (true RR=1.38)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>Unweighted ANCOVA</td>
 <td>Unrestricted</td>
-<td align="right">3.62%</td>
-<td align="right">96.38%</td>
-<td align="right">85.00%</td>
-<td align="right">96.41%</td>
-<td align="right">1.361</td>
+<td>3.77%</td>
+<td>96.23%</td>
+<td>81.97%</td>
+<td>96.07%</td>
+<td>1.380</td>
 </tr>
 <tr class="even">
 <td>Unweighted ANCOVA</td>
 <td>Constrained</td>
-<td align="right">3.51%</td>
-<td align="right">96.49%</td>
-<td align="right">86.13%</td>
-<td align="right">96.52%</td>
-<td align="right">1.362</td>
+<td>3.65%</td>
+<td>96.35%</td>
+<td>81.73%</td>
+<td>96.45%</td>
+<td>1.380</td>
 </tr>
 <tr class="odd">
 <td>Inverse-variance-weighted ANCOVA</td>
 <td>Unrestricted</td>
-<td align="right">3.71%</td>
-<td align="right">96.29%</td>
-<td align="right">89.05%</td>
-<td align="right">96.27%</td>
-<td align="right">1.360</td>
+<td>4.11%</td>
+<td>95.89%</td>
+<td>89.33%</td>
+<td>95.89%</td>
+<td>1.380</td>
 </tr>
 <tr class="even">
 <td>Inverse-variance-weighted ANCOVA</td>
 <td>Constrained</td>
-<td align="right">3.59%</td>
-<td align="right">96.41%</td>
-<td align="right">90.64%</td>
-<td align="right">96.55%</td>
-<td align="right">1.363</td>
+<td>3.93%</td>
+<td>96.07%</td>
+<td>90.62%</td>
+<td>96.10%</td>
+<td>1.380</td>
 </tr>
 <tr class="odd">
 <td>Negative binomial regression</td>
 <td>Unrestricted</td>
-<td align="right">3.98%</td>
-<td align="right">96.02%</td>
-<td align="right">87.99%</td>
-<td align="right">96.04%</td>
-<td align="right">1.363</td>
+<td>4.00%</td>
+<td>96.00%</td>
+<td>87.23%</td>
+<td>95.98%</td>
+<td>1.382</td>
 </tr>
 <tr class="even">
 <td>Negative binomial regression</td>
 <td>Constrained</td>
-<td align="right">3.81%</td>
-<td align="right">96.19%</td>
-<td align="right">89.43%</td>
-<td align="right">96.22%</td>
-<td align="right">1.365</td>
+<td>3.88%</td>
+<td>96.12%</td>
+<td>87.74%</td>
+<td>96.09%</td>
+<td>1.382</td>
 </tr>
 </tbody>
 </table>
+<p>The geometric mean estimated RR is calculated by averaging the
+estimated log RRs across successfully fitted trials and exponentiating
+the result. <a href="results/rr_summary.csv">Estimated RR
+summaries</a>.</p>
 <div id="does-restricting-randomisation-affect-statistical-inference" class="section level3">
 <h3>Does restricting randomisation affect statistical inference?</h3>
 <p>Estimated intervention effects were close to their true values under
@@ -569,13 +591,24 @@ simulated conditions.</p>
 </div>
 <div id="does-restricting-randomisation-improve-power" class="section level3">
 <h3>Does restricting randomisation improve power?</h3>
-<p>Restricting randomisation improved power across all three analysis
-methods. For the proposed primary analysis (inverse-variance-weighted
-ANCOVA), power to detect a 36% increase in successful quits increased
-from 89.05% to 90.64%.</p>
+<p>Restricting randomisation improved power for weighted ANCOVA and
+negative binomial regression. For the proposed primary analysis
+(inverse-variance-weighted ANCOVA), power to detect a 38% increase in
+successful quits increased from 89.33% to 90.62%.</p>
 <p>The improvement in power was modest, as all analyses already adjusted
 for baseline quit counts. The principal benefit of constrained
 randomisation is protection against substantial baseline imbalances.</p>
+</div>
+<div id="lower-migrant-quit-counts" class="section level3">
+<h3>Lower migrant quit counts</h3>
+<p>At the main-analysis MDE (RR=1.38, using its unrounded value), power
+for the primary constrained weighted analysis was 90.01% in the main
+scenario and 85.98% with 25% lower expected migrant quit counts. In the
+lower-count scenario, type I error was 3.97% and null-effect coverage
+was 96.03%; coverage at the main-analysis MDE was 96.02%. The full
+results for all methods and both randomisation procedures are provided
+in the <a href="results/sensitivity.csv">sensitivity comparison</a> and
+<a href="results/power.csv">simulation results</a>.</p>
 </div>
 <div id="model-fitting" class="section level3">
 <h3>Model fitting</h3>
@@ -595,7 +628,7 @@ fitted models.</p>
 based on log-transformed baseline quit counts. The procedure:</p>
 <ul>
 <li>Substantially improves baseline balance between trial arms.</li>
-<li>Preserves over one million possible allocations with 26
+<li>Preserves over 15 million possible allocations with 30
 clusters.</li>
 <li>Ensures that each cluster has an equal probability of receiving
 either intervention.</li>
@@ -604,7 +637,7 @@ either intervention.</li>
 analysis in simulations.</li>
 <li>Provides a modest improvement in statistical power.</li>
 </ul>
-<p>The evaluation was based on 26 clusters. We will repeat the
+<p>The evaluation was based on 30 clusters. We will repeat the
 allocation diagnostics using the baseline quit counts and number of
 clusters actually recruited to BRIDGES. The final allocation will be
 selected at random by an independent statistician once recruitment and
@@ -613,8 +646,8 @@ baseline data collection are complete.</p>
 <div id="reproducibility" class="section level2">
 <h2>Reproducibility</h2>
 <p>We provide the data and code used to evaluate covariate-constrained
-randomisation, including the results for all 20 sets of 26 local
-authorities:</p>
+randomisation, including the results for all 20 sets of 30 local
+authorities in each count scenario:</p>
 <ul>
 <li><a href="results/allocation_audit.csv">Allocation-space
 diagnostics</a></li>
@@ -632,11 +665,12 @@ balance</a></li>
 I error and confidence interval coverage</a></li>
 </ul>
 <p>All results can be reproduced using the <a href="analysis.R">analysis
-code</a>, with the allocation-space evaluation in section 8.</p>
+code</a>, with the allocation-space evaluation in <a href="audit.R">audit.R</a>.</p>
 <p>For transparency, we provide the eligible allocations for one example
-set of 26 local authorities, demonstrating the proposed randomisation
-procedure using historical quit counts. Allocations are stored as
-complementary pairs in a compressed file to reduce file size.</p>
+set of 30 local authorities in the main scenario, demonstrating the
+proposed randomisation procedure using historical quit counts.
+Allocations are stored as complementary pairs in a compressed file to
+reduce file size.</p>
 </div>
 </div>
 

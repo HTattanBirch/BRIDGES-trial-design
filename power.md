@@ -22,8 +22,8 @@ be reproduced.
 
 ## Summary of findings
 
-With 26 clusters, we estimate 90% power to detect a 36% relative
-increase in successful four-week migrant quits (RR=1.36), using
+With 30 clusters, we estimate 90% power to detect a 38% relative
+increase in successful four-week migrant quits (RR=1.38), using
 approximate inverse-variance-weighted cluster-level ANCOVA and
 covariate-constrained randomisation, at a two-sided 5% significance
 level.
@@ -32,8 +32,11 @@ Both baseline adjustment and precision weighting are informed by
 historical data from the services identified for trial recruitment.
 
 For a service currently supporting 15 migrants to quit per month,
-an effect of this magnitude would equate to approximately five
+an effect of this magnitude would equate to approximately six
 additional successful quits per month.
+
+When expected migrant quit counts are 25% lower, power at this same
+RR is 85.98%, compared with 90.01% in the main analysis.
 
 ## Historical data
 
@@ -63,9 +66,13 @@ is the same as the proportion of residents born outside the UK.
 We retained fractional estimates rather than rounding them and excluded
 periods with incomplete or inconsistent counts.
 
+These fractional estimates are expected counts. The simulations
+add the variability in observed migrant counts at both baseline and
+follow-up, as described below.
+
 ### Number of quits per service
 
-In the most recent six-month period (October 2025–March 2026),
+In the most recent six-month period (October 2025-March 2026),
 55 of the 56 services had usable data.
 
 The estimated mean number of successful four-week migrant quits
@@ -83,8 +90,8 @@ We used the two most recent six-month transitions:
 
 | Baseline period | Follow-up period | Services | Correlation of log counts | Residual SD after baseline adjustment |
 |---|---|---:|---:|---:|
-| October 2024–March 2025 | April–September 2025 | 53 | 0.966 | 0.222 |
-| April–September 2025 | October 2025–March 2026 | 55 | 0.954 | 0.254 |
+| October 2024-March 2025 | April-September 2025 | 53 | 0.966 | 0.222 |
+| April-September 2025 | October 2025-March 2026 | 55 | 0.954 | 0.254 |
 
 Quit counts were strongly correlated between successive six-month
 periods. Adjusting for baseline counts therefore accounts for much
@@ -145,8 +152,11 @@ trial, weights will be determined using observed baseline quit
 counts before randomisation, independently of treatment allocation
 and follow-up outcomes.
 
+The historical variance function and weights are retained. Additional
+subgroup count variability is included separately in the simulations.
+
 [Model parameters](results/parameters.csv) ·
-[Historical baseline–follow-up pairs](results/calibration_pairs.csv)
+[Historical baseline-follow-up pairs](results/calibration_pairs.csv)
 
 ## Power simulations
 
@@ -156,36 +166,40 @@ We simulated 10,000 trials for each intervention effect size.
 
 In each simulated trial, we:
 
-1. Sampled 26 services without replacement from the 55 services
+1. Sampled 30 services without replacement from the 55 services
    with available recent historical data.
-2. Used their estimated quit counts for October 2025–March 2026
-   as baseline counts, rounded to integers.
-3. Generated potential follow-up quit counts under usual practice
+2. Generated integer baseline migrant quit counts by summing
+   binomial draws within each ethnic group and local authority,
+   using the October 2025-March 2026 quit totals and Census
+   migrant proportions.
+3. Generated expected follow-up quit counts under usual practice
    using the estimated relationship between baseline and follow-up
    counts and the residual variance observed in historical data.
 4. Randomised services to adapted training or usual practice
    in a 1:1 ratio.
-5. Multiplied the generated follow-up counts in intervention
-   clusters by the specified intervention effect (RR).
-6. Rounded follow-up counts to integers and analysed the simulated
-   trial.
+5. Generated integer control follow-up migrant counts, then added
+   an independent Poisson count of additional quits in intervention
+   clusters with mean equal to (RR-1) times their expected control
+   migrant count.
+6. Analysed the simulated trial.
 
-Potential follow-up counts under usual practice were generated
-using the following model:
+Expected follow-up migrant quit counts under usual practice were
+generated using the following model:
 
 $$
-\log(Y_{j0}+0.5)
-= 0.536 + 0.911\log(B_j+0.5) + \epsilon_j
+\log(F_j+0.5)
+= 0.536 + 0.911\log(E_j+0.5) + \epsilon_j
 $$
 
-where $Y_{j0}$ is the potential follow-up quit count under usual
-practice and $B_j$ is the baseline quit count in service $j$.
+where $F_j$ is the expected follow-up migrant quit count under usual
+practice and $E_j$ is the ethnicity-based expected baseline migrant
+quit count in service $j$.
 
 Residuals were independently sampled from a normal distribution
 with mean zero and standard deviation:
 
 $$
-0.565(B_j+0.5)^{-0.221}
+0.565(E_j+0.5)^{-0.221}
 $$
 
 The intercept corresponds to the most recent historical transition,
@@ -194,6 +208,16 @@ using both recent transitions.
 
 The generated values were back-transformed to the count scale,
 subtracting 0.5 and truncating negative values at zero.
+
+To generate control follow-up counts, we projected each service's
+latest ethnicity-specific total quit counts in proportion to $F_j/E_j$,
+rounded them randomly to integers while preserving their means,
+and drew migrant counts from binomial distributions within ethnic
+groups. For a total of $N$ quits and migrant probability $p$, this
+adds conditional variance $Np(1-p)$ to the expected count $Np$.
+Baseline and follow-up migrant-status draws were independent,
+conditional on the service's historical totals and simulated trajectory.
+The additional intervention count gives an expected count ratio of RR.
 
 The same simulated services and potential control outcomes were
 used across analysis methods, randomisation procedures and
@@ -204,7 +228,7 @@ approaches.
 
 We compared two randomisation procedures:
 
-- **Unrestricted randomisation:** 13 clusters randomly allocated
+- **Unrestricted randomisation:** 15 clusters randomly allocated
   to each trial arm.
 - **Covariate-constrained randomisation:** eligible allocations
   restricted to the 10% with the smallest difference between trial
@@ -239,7 +263,7 @@ All models adjusted for log-transformed baseline quit counts.
 We calculated 95% confidence intervals and p-values using
 small-sample-adjusted heteroscedasticity-robust standard errors
 (HC3) and a t-distribution with residual degrees of freedom
-(23 degrees of freedom with 26 clusters).
+(27 degrees of freedom with 30 clusters).
 
 The simulations reported here applied a continuity correction of
 0.5 to all counts before log transformation.
@@ -283,15 +307,15 @@ in the [randomisation report](randomisation.md).
 The table below shows the minimum detectable relative effect
 at 90% power for each combination of analysis method and
 randomisation procedure. It also shows the estimated power
-to detect a 36% increase in successful quits (RR=1.36).
+to detect a 38% increase in successful quits (RR=1.38).
 
-| Analysis | Unrestricted MDE (RR) | Constrained MDE (RR) | Unrestricted power at RR=1.36 | Constrained power at RR=1.36 |
-|---|---:|---:|---:|---:|
-| Unweighted ANCOVA | 1.397 | 1.387 | 85.00% | 86.13% |
-| Inverse-variance-weighted ANCOVA | 1.367 | **1.356** | 89.05% | **90.64%** |
-| Negative binomial regression | 1.373 | 1.364 | 87.99% | 89.43% |
+| Analysis | Unrestricted MDE (RR) | Constrained MDE (RR) | Unrestricted power at RR=1.38 | Constrained power at RR=1.38 |
+|---|---|---|---|---|
+| Unweighted ANCOVA | 1.44 | 1.44 | 81.97% | 81.73% |
+| Inverse-variance-weighted ANCOVA | 1.39 | **1.38** | 89.33% | **90.62%** |
+| Negative binomial regression | 1.40 | 1.40 | 87.23% | 87.74% |
 
-![Power by analysis and randomisation procedure](results/power_curves.webp)
+![Power by analysis and randomisation procedure](results/power_curves.png)
 
 ### Interpretation
 
@@ -308,25 +332,46 @@ quit counts.
 
 For the proposed primary analysis, combining approximate
 inverse-variance-weighted ANCOVA with covariate-constrained
-randomisation, the minimum detectable RR at 90% power was 1.356.
+randomisation, the minimum detectable RR at 90% power was 1.38.
 
-At RR=1.36, estimated power was 90.64%, with a Monte Carlo
+At RR=1.38, estimated power was 90.62%, with a Monte Carlo
 standard error of 0.29 percentage points.
 
-The simulations therefore indicate that 26 clusters with
+The simulations therefore indicate that 30 clusters with
 complete outcome data provide approximately 90% power to
-detect a 36% relative increase in successful four-week
+detect a 38% relative increase in successful four-week
 migrant quits under the assumptions described above.
+
+### Sensitivity analysis: lower migrant quit counts
+
+We repeated the simulation assuming expected migrant quit counts
+were 25% lower than the ethnicity-based estimates at both baseline
+and follow-up. We multiplied the migrant probabilities within each
+ethnic group and local authority by 0.75 and retained the same
+historical model. The expected mean baseline count was therefore
+65.7 rather than 87.5 quits per service over six months.
+
+We estimated power at the same MDE found in the main analysis
+(RR=1.38), using 30 clusters in both scenarios. We did not
+estimate a separate MDE for the sensitivity analysis.
+
+| Scenario | RR | Power | Monte Carlo SE (percentage points) |
+|---|---|---|---|
+| Main analysis | 1.38 | 90.01% | 0.30 |
+| 25% lower expected migrant quit counts | 1.38 | 85.98% | 0.35 |
+
+The sensitivity comparison uses the unrounded main-analysis MDE
+(RR=1.375618), displayed as 1.38 above.
 
 ## Allowance for cluster attrition
 
 Although we anticipate minimal cluster attrition given the use
-of routinely collected outcome data, we will aim to recruit
-32 clusters to allow conservatively for 15% attrition while
-maintaining equal initial allocation between trial arms.
+of routinely collected outcome data, the calculations reported
+here assume 30 clusters with complete outcome data. A separate
+allowance for 15% attrition would require 36 clusters to be recruited.
 
-This was calculated by dividing the required number of clusters
-by the anticipated retention proportion (26/0.85 = 30.6) and
+This is calculated by dividing the required number of clusters
+by the anticipated retention proportion (30/0.85 = 35.3) and
 rounding up to the nearest even number.
 
 Discontinuation of training does not necessarily constitute
@@ -334,8 +379,8 @@ cluster attrition. Services will remain in the analysis according
 to their randomised allocation, irrespective of staff engagement
 with training, wherever outcome data remain available.
 
-The power estimates presented above assume 26 clusters with
-complete outcome data. The recruitment allowance is intended
+The power estimates presented above assume 30 clusters with
+complete outcome data. A recruitment allowance is intended
 to protect against loss of cluster outcome data, but does not
 guarantee that 90% power will be retained under all patterns
 of attrition.
@@ -364,13 +409,18 @@ Consequently, the historical estimates may not fully reflect
 the magnitude or variability of migrant-specific quit counts
 that will be observed during the trial.
 
+The added binomial variation assumes independent migrant-status
+draws within ethnic groups and periods. It does not account for
+uncertainty in Census proportions or additional migrant-specific
+service changes. The historical calibration is treated as fixed.
+
 ### Definition of successful quits
 
-The historical counts are based on self-reported four-week
-abstinence. The primary outcome in BRIDGES will additionally
+The historical counts are based on four-week abstinence.
+The primary outcome in BRIDGES will additionally
 require biochemical validation among users of smoked tobacco.
 
-Differences between self-reported and biochemically validated
+Differences between historical and biochemically validated
 quit counts may affect both the expected number of quits and
 their residual variability. The reported power estimates do
 not explicitly account for this difference.
@@ -435,10 +485,11 @@ underpinning the sample size calculation.
 
 ### Results
 
-- [Historical baseline–follow-up pairs](results/calibration_pairs.csv)
+- [Historical baseline-follow-up pairs](results/calibration_pairs.csv)
 - [Estimated model and simulation parameters](results/parameters.csv)
 - [Full power simulation results](results/power.csv)
 - [Minimum detectable effects](results/mde.csv)
+- [Sensitivity analysis at the main-analysis MDE](results/sensitivity.csv)
 
 ### Analysis code
 

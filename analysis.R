@@ -1,6 +1,6 @@
 # BRIDGES: sample size and randomisation audit
 # Run from the repository root. All inputs are in data/.
-# This script reproduces the supplied power run and audits the allocation space.
+# Integer migrant-count simulations and an exact allocation-space audit.
 # install.packages(c("tidyverse", "nlme", "sandwich", "MASS", "digest"))
 
 library(tidyverse)
@@ -10,7 +10,8 @@ library(sandwich)
 # 1. Settings ----------------------------------------------------------
 seed <- 1995
 nsim <- 10000L
-n_clusters <- 26L             # Number randomised (must be even)
+n_clusters <- 30L             # 15 per arm; complete outcome data assumed
+migrant_factors <- c(main = 1, lower_rate = 0.75)
 dropout_prob <- 0              # Optional independent cluster outcome loss
 RR_grid <- sort(unique(round(c(
   1,
@@ -20,20 +21,17 @@ RR_grid <- sort(unique(round(c(
 ), 2)))
 target_power <- 0.90
 cc <- 0.5
-# "always" reproduces the uploaded run; "if_zero" matches the draft SAP.
-# The historical generating model, weights and balance score retain +0.5.
+# Retain the existing +0.5 correction; "if_zero" is an optional SAP setting.
+# Historical calibration, weights and the balance score retain +0.5.
 correction <- "always"
-run_power <- TRUE
-run_audit <- TRUE
+run_power <- Sys.getenv("BRIDGES_SKIP_POWER") != "1"
+run_audit <- Sys.getenv("BRIDGES_SKIP_AUDIT") != "1"
+workers <- as.integer(Sys.getenv("BRIDGES_WORKERS", "1"))
 n_audit_sets <- 20L
 n_candidate_pairs <- 1000L    # Complementary allocation pairs per trial
 retain_fraction <- 0.10
 
-out <- if (correction == "always" && n_clusters == 26L && dropout_prob == 0) {
-  "results"
-} else {
-  file.path("results", paste0("n", n_clusters, "_drop", dropout_prob, "_", correction))
-}
+out <- "results"
 stopifnot(correction %in% c("always", "if_zero"))
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
@@ -83,6 +81,13 @@ linked <- linked %>%
                                      migrant_proportion)
   ) %>%
   ungroup()
+
+# Probabilities are conditional on the observed ethnicity-specific totals.
+# The original percentages remain expected values, not observed counts.
+linked <- linked %>%
+  mutate(quit_migrant_probability = if_else(
+    successful_quits > 0, migrant_quits / successful_quits,
+    coalesce(migrant_proportion, 0)))
 
 six_month_trial <- linked %>%
   group_by(la_code, la_name, financial_year, half_year) %>%
@@ -138,8 +143,22 @@ baseline_pool <- six_month_trial %>%
   arrange(la_code) %>%
   select(la_code, la_name, migrant_quits)
 
+baseline_ethnicity <- linked %>%
+  filter(financial_year == "2025/26", half_year == "H2") %>%
+  semi_join(baseline_pool, by = "la_code") %>%
+  arrange(la_code, ethnicity)
+ethnicity_counts <- matrix(baseline_ethnicity$successful_quits,
+                          nrow = nrow(baseline_pool), byrow = TRUE)
+ethnicity_prob <- matrix(baseline_ethnicity$quit_migrant_probability,
+                        nrow = nrow(baseline_pool), byrow = TRUE)
+stopifnot(all(ethnicity_counts >= 0),
+          all(between(ethnicity_prob, 0, 1)),
+          max(abs(rowSums(ethnicity_counts * ethnicity_prob) -
+                    baseline_pool$migrant_quits)) < 1e-8)
+
 stopifnot(n_clusters %% 2L == 0L, n_clusters >= 8L,
           n_clusters <= nrow(baseline_pool),
+          all(baseline_pool$migrant_quits > 0),
           all(is.finite(c(a, b, s, delta))),
           dropout_prob >= 0, dropout_prob < 1,
           retain_fraction > 0, retain_fraction <= 1)
@@ -163,6 +182,7 @@ write_csv(tibble(intercept_H2 = a, baseline_coef = b, sigma = s,
                  mean_baseline = mean(baseline_pool$migrant_quits),
                  median_baseline = median(baseline_pool$migrant_quits),
                  n_clusters = n_clusters, dropout_prob = dropout_prob,
+                 lower_rate_factor = migrant_factors[["lower_rate"]],
                  seed = seed, nsim = nsim,
                  candidate_pairs = n_candidate_pairs,
                  retain_fraction = retain_fraction, correction = correction),
@@ -190,13 +210,31 @@ allocate_constrained <- function(log_B) {
 
 # Generate the same baseline counts, potential control outcomes and
 # dropout indicators for both designs and every true RR.
-draw_trial <- function() {
-  B <- round(sample(baseline_pool$migrant_quits, n_clusters,
-                    replace = FALSE))
+draw_trial <- function(migrant_factor = 1) {
+  idx <- sample.int(nrow(baseline_pool), n_clusters, replace = FALSE)
+  expected_B <- baseline_pool$migrant_quits[idx]
+  counts <- ethnicity_counts[idx, , drop = FALSE]
+  prob <- ethnicity_prob[idx, , drop = FALSE] * migrant_factor
+  # Independent migrant status draws within each LA/ethnicity/period.
+  # Uniform quantiles couple scenarios without changing their distributions.
+  B <- rowSums(matrix(qbinom(runif(length(counts)), counts, prob),
+                      nrow = n_clusters))
   log_B <- log(B + cc)
-  Y0 <- pmax(exp(a + b * log_B +
-                   rnorm(n_clusters, 0, s * (B + cc)^delta)) - cc, 0)
+  # Retain the historical model on the ORIGINAL expected-count scale.
+  # Do not insert a noisy or reduced B into the historical mean equation.
+  expected_Y <- pmax(exp(a + b * log(expected_B + cc) +
+                   rnorm(n_clusters, 0, s * (expected_B + cc)^delta)) - cc, 0)
+  # Project ethnicity-specific all-person totals using the latest LA profile.
+  # Random rounding preserves their expectations. Binomial thinning then
+  # adds only the subgroup variation missing from fractional estimates.
+  projected <- counts * (expected_Y / expected_B)
+  future_counts <- floor(projected) +
+    (matrix(runif(length(projected)), nrow = n_clusters) < (projected %% 1))
+  Y0 <- rowSums(matrix(qbinom(runif(length(counts)), future_counts, prob),
+                       nrow = n_clusters))
   list(B = B, log_B = log_B, Y0 = Y0,
+       expected_Y = migrant_factor * expected_Y,
+       effect_u = runif(n_clusters),
        unrestricted = sample(rep(0:1, each = n_clusters / 2L)),
        constrained = allocate_constrained(log_B),
        keep = runif(n_clusters) >= dropout_prob)
@@ -220,7 +258,11 @@ analyse <- function(z, design, RR) {
     log(z$B + cc)
   } else log(z$B)
   dat <- tibble(B = z$B, log_B = baseline_log, T = T,
-                Y = round(z$Y0 * RR^T)) %>%
+                # Added intervention quits are Poisson, with conditional
+                # mean (RR - 1) * expected control quits. This gives an
+                # arithmetic mean count ratio RR without multiplying and
+                # rounding a realised small count.
+                Y = z$Y0 + T * qpois(z$effect_u, (RR - 1) * z$expected_Y)) %>%
     filter(z$keep) %>%
     mutate(log_Y = if (correction == "always" || any(Y == 0)) {
       log(Y + cc)
@@ -230,8 +272,23 @@ analyse <- function(z, design, RR) {
                  negative_binomial = failed))
 
   fit_lm <- function(w) {
-    tryCatch(get_effect(lm(log_Y ~ T + log_B, data = dat, weights = w)),
-             error = function(e) failed)
+    # Algebraically identical to lm + sandwich::vcovHC(type = "HC3"),
+    # avoiding formula/model-frame overhead in repeated tiny regressions.
+    tryCatch({
+      X <- cbind(1, dat$T, dat$log_B)
+      A <- solve(crossprod(X, w * X))
+      beta <- drop(A %*% crossprod(X, w * dat$log_Y))
+      h <- w * rowSums((X %*% A) * X)
+      u <- w * (dat$log_Y - drop(X %*% beta)) / (1 - h)
+      V <- A %*% crossprod(X, u^2 * X) %*% A
+      se <- sqrt(V[2, 2])
+      df <- nrow(X) - ncol(X)
+      if (!is.finite(se) || se <= 0) return(failed)
+      crit <- qt(.975, df)
+      c(RR = exp(beta[2]), lower = exp(beta[2] - crit * se),
+        upper = exp(beta[2] + crit * se),
+        p = 2 * pt(-abs(beta[2] / se), df))
+    }, error = function(e) failed)
   }
   fit_nb <- function() {
     tryCatch({
@@ -253,176 +310,135 @@ simulate_trial <- function(z, RR) {
 }
 
 # 6. Generate trials and estimate power --------------------------------
+# Power is over ALL trials; coverage and mean estimates are over fitted trials.
+get_mde <- function(rr, p, target = target_power) {
+  i <- order(rr)
+  rr <- rr[i]
+  p <- isoreg(rr, p[i])$yf
+  j <- which(p >= target)[1]
+  if (is.na(j)) return(NA_real_)
+  if (j == 1L) return(rr[1])
+  rr[j - 1L] + (target - p[j - 1L]) *
+    (rr[j] - rr[j - 1L]) / (p[j] - p[j - 1L])
+}
+
 if (run_power) {
-  set.seed(seed)
-  trials <- replicate(nsim, draw_trial(), simplify = FALSE)
-
-  balance <- map_dfr(c("unrestricted", "constrained"), function(design) {
-    imbalance <- vapply(trials, function(z) {
-      abs(mean(z$log_B[z[[design]] == 1]) - mean(z$log_B[z[[design]] == 0]))
-    }, numeric(1))
-    tibble(design = design, mean_abs_imbalance = mean(imbalance),
-           p95_abs_imbalance = unname(quantile(imbalance, 0.95)))
-  })
-  print(balance)
-  write_csv(balance, file.path(out, "randomisation_balance.csv"))
-
-  # Primary power denominator = ALL simulated trials, including failed fits.
-  # Both designs use identical simulated LAs and potential outcomes.
-  power_results <- map_dfr(RR_grid, function(rr) {
-    message("Simulating RR = ", sprintf("%.2f", rr))
-    sims <- simplify2array(lapply(trials, simulate_trial, RR = rr))
-    # 6 methods x 4 statistics x nsim
-    p <- sims[, 4, ]
-    est <- sims[, 1, ]
-    lower <- sims[, 2, ]
-    upper <- sims[, 3, ]
-    power <- rowSums(p < 0.05, na.rm = TRUE) / nsim
-    tibble(true_RR = rr,
-           design = rep(c("unrestricted", "constrained"), each = 3),
-           method = rep(c("unweighted", "inverse_variance", "negative_binomial"), 2),
-           power = power,
-           mcse = sqrt(power * (1 - power) / nsim),
-           mean_RR = rowMeans(est, na.rm = TRUE),
-           coverage = rowMeans(lower <= rr & upper >= rr, na.rm = TRUE),
-           failure_rate = rowMeans(is.na(p)))
-  })
-
-# 7. Minimum detectable RR at 90% power ---------------------------------
-  # Monotone (isotonic) power curve, with linear interpolation at first crossing.
-  # Return NA, rather than extrapolating, if the grid does not reach target.
-  get_mde <- function(rr, p, target = target_power) {
-    i <- order(rr)
-    rr <- rr[i]
-    p <- isoreg(rr, p[i])$yf
-    j <- which(p >= target)[1]
-    if (is.na(j)) return(NA_real_)
-    if (j == 1L) return(rr[1])
-    rr[j - 1L] + (target - p[j - 1L]) *
-      (rr[j] - rr[j - 1L]) / (p[j] - p[j - 1L])
+  trial_cache <- new.env(parent = emptyenv())
+  cl <- NULL
+  if (workers > 1L) {
+    cl <- parallel::makeCluster(workers)
+    parallel::clusterEvalQ(cl, suppressPackageStartupMessages({
+      library(dplyr); library(tibble); library(sandwich)
+    }))
+    parallel::clusterExport(cl, c("simulate_trial", "analyse", "get_effect",
+                                  "failed", "correction", "cc", "weight_exp"))
+  }
+  run_scenario <- function(scenario, migrant_factor, rr_grid) {
+    set.seed(seed)
+    if (exists(scenario, envir = trial_cache, inherits = FALSE)) {
+      trials <- get(scenario, envir = trial_cache)
+    } else {
+      message("Generating ", nsim, " trials: ", scenario)
+      trials <- replicate(nsim, draw_trial(migrant_factor), simplify = FALSE)
+      assign(scenario, trials, envir = trial_cache)
+    }
+    if (!is.null(cl)) parallel::clusterExport(cl, "trials", envir = environment())
+    balance <- map_dfr(c("unrestricted", "constrained"), function(design) {
+      imbalance <- vapply(trials, function(z) {
+        abs(mean(z$log_B[z[[design]] == 1]) - mean(z$log_B[z[[design]] == 0]))
+      }, numeric(1))
+      tibble(scenario = scenario, design = design,
+             mean_abs_imbalance = mean(imbalance),
+             p95_abs_imbalance = unname(quantile(imbalance, 0.95)))
+    })
+    count_summary <- tibble(scenario = scenario, migrant_factor = migrant_factor,
+      mean_baseline = mean(vapply(trials, function(z) mean(z$B), numeric(1))),
+      mean_control_followup = mean(vapply(trials, function(z) mean(z$Y0), numeric(1))),
+      zero_baseline_fraction = mean(vapply(trials, function(z) mean(z$B == 0), numeric(1))),
+      zero_followup_fraction = mean(vapply(trials, function(z) mean(z$Y0 == 0), numeric(1))))
+    power <- map_dfr(rr_grid, function(rr) {
+      message(scenario, ": RR = ", sprintf("%.6f", rr))
+      if (is.null(cl)) {
+        sims <- simplify2array(lapply(trials, simulate_trial, RR = rr))
+      } else {
+        chunks <- split(seq_len(nsim), rep(seq_len(workers * 2L), length.out = nsim))
+        ans <- parallel::parLapply(cl, chunks, function(ii, rr) {
+          simplify2array(lapply(trials[ii], simulate_trial, RR = rr))
+        }, rr = rr)
+        sims <- array(unlist(ans, use.names = FALSE), dim = c(6L, 4L, nsim))
+      }
+      p <- sims[, 4, ]
+      est <- sims[, 1, ]
+      lower <- sims[, 2, ]
+      upper <- sims[, 3, ]
+      power <- rowSums(p < 0.05, na.rm = TRUE) / nsim
+      # Report the geometric mean across fitted trial estimates at RR=1.38.
+      # Keep mean_RR below as the arithmetic mean for the full power CSV.
+      if (scenario == "main" && abs(rr - 1.38) < 1e-10) {
+        write_csv(tibble(scenario = scenario, true_RR = rr,
+          design = rep(c("unrestricted", "constrained"), each = 3),
+          method = rep(c("unweighted", "inverse_variance", "negative_binomial"), 2),
+          arithmetic_mean_RR = rowMeans(est, na.rm = TRUE),
+          geometric_mean_RR = exp(rowMeans(log(est), na.rm = TRUE))),
+          file.path(out, "rr_summary.csv"))
+      }
+      tibble(scenario = scenario, migrant_factor = migrant_factor, true_RR = rr,
+        design = rep(c("unrestricted", "constrained"), each = 3),
+        method = rep(c("unweighted", "inverse_variance", "negative_binomial"), 2),
+        power = power, mcse = sqrt(power * (1 - power) / nsim),
+        mean_RR = rowMeans(est, na.rm = TRUE),
+        coverage = rowMeans(lower <= rr & upper >= rr, na.rm = TRUE),
+        failure_rate = rowMeans(is.na(p)))
+    })
+    list(power = power, balance = balance, counts = count_summary)
   }
 
-  mde <- power_results %>%
-    group_by(design, method) %>%
+  # Main-analysis MDE: 30 clusters, original expected migrant representation,
+  # now with the additional integer-count variation.
+  main <- run_scenario("main", migrant_factors[["main"]], RR_grid)
+  power_results <- main$power
+  mde <- power_results %>% group_by(scenario, design, method) %>%
     summarise(MDE_RR_90 = get_mde(true_RR, power), .groups = "drop") %>%
     mutate(MDE_increase_pct = 100 * (MDE_RR_90 - 1))
+  write_csv(power_results, file.path(out, "power.csv"))
+  write_csv(mde, file.path(out, "mde.csv"))
+  reference_RR <- mde %>%
+    filter(design == "constrained", method == "inverse_variance") %>%
+    pull(MDE_RR_90)
+  stopifnot(length(reference_RR) == 1L, is.finite(reference_RR))
 
+  # Evaluate BOTH scenarios at this EXACT RR, rather than rounding it or
+  # finding a different MDE for the sensitivity scenario.
+  reference_main <- run_scenario("main", migrant_factors[["main"]], reference_RR)
+  lower <- run_scenario("lower_rate", migrant_factors[["lower_rate"]],
+                        c(1, reference_RR))
+  if (!is.null(cl)) parallel::stopCluster(cl)
+  power_results <- bind_rows(main$power, reference_main$power, lower$power) %>%
+    distinct(scenario, true_RR, design, method, .keep_all = TRUE)
+  sensitivity <- power_results %>%
+    filter(near(true_RR, reference_RR)) %>%
+    mutate(reference = "30-cluster main constrained weighted ANCOVA MDE",
+           expected_mean_baseline = mean(baseline_pool$migrant_quits) * migrant_factor)
+  write_csv(power_results, file.path(out, "power.csv"))
+  write_csv(sensitivity, file.path(out, "sensitivity.csv"))
+  write_csv(bind_rows(main$balance, lower$balance),
+            file.path(out, "randomisation_balance.csv"))
+  write_csv(bind_rows(main$counts, lower$counts), file.path(out, "simulated_counts.csv"))
   print(mde, n = Inf)
-  print(filter(power_results, near(true_RR, 1)), width = Inf)
-  print(filter(power_results, near(true_RR, 1.36)), width = Inf)
-  print(power_results %>% select(true_RR, design, method, power) %>%
-          pivot_wider(names_from = c(design, method), values_from = power),
-        n = Inf, width = Inf)
+  print(sensitivity, width = Inf)
 
-  power_plot <- ggplot(power_results, aes(true_RR, power, colour = method)) +
+  power_plot <- ggplot(main$power, aes(true_RR, power, colour = method)) +
     geom_line() + geom_point() +
     geom_hline(yintercept = target_power, linetype = 2) +
     facet_wrap(~ design) +
     scale_y_continuous(labels = scales::label_percent(), limits = c(0, 1)) +
     theme_bw() +
-    labs(x = "True ratio of quit counts (RR)", y = "Power",
+    labs(x = "True ratio of quit counts (RR)", y = "Power (30 clusters)",
          colour = "Analysis")
-  print(power_plot)
-
-  write_csv(power_results, file.path(out, "power.csv"))
-  write_csv(mde, file.path(out, "mde.csv"))
   ggsave(file.path(out, "power_curves.png"), power_plot, width = 9, height = 5, dpi = 300)
 }
 
-# 8. Exact audit of the covariate-constrained allocation space ----------
-# Audit 20 reproducibly selected sets of 26 LAs from the actual historical
-# pool. Each set contains 26 distinct LAs. Sets may overlap.
-# Complementary allocations have identical balance scores. Enumerate only
-# representatives assigning position 1 to intervention, then include their
-# complements. An allocation is encoded as a 26-bit integer (mask).
-# The split into two 13-bit halves avoids a huge combn matrix.
-if (run_audit) {
-  audit_n <- 26L
-  audit_pool <- baseline_pool %>% arrange(la_code)
-  bit <- bitwShiftL(1L, 0:25)
-  small_masks <- 0:8191
-  bits13 <- sapply(0:12, function(j) {
-    as.integer(bitwAnd(small_masks, bitwShiftL(1L, j)) != 0L)
-  })
-  n_ones <- rowSums(bits13)
-  masks <- unlist(lapply(1:13, function(k) {
-    left <- small_masks[n_ones == k & bits13[, 1] == 1L]
-    right <- small_masks[n_ones == 13L - k]
-    as.vector(outer(left, right * 8192L, "+"))
-  }), use.names = FALSE)
-  masks <- as.integer(masks)
-  stopifnot(length(masks) == choose(25, 12))
-  lo <- bitwAnd(masks, 8191L) + 1L
-  hi <- bitwShiftR(masks, 13L) + 1L
-
-  audit_one <- function(i) {
-    # SHA-256 ranks give fixed illustrative samples, independent of RNG
-    # changes. This is NOT the live trial allocation seed or mechanism.
-    ranks <- vapply(paste0(i, ":", audit_pool$la_code), function(x) {
-      digest::digest(x, algo = "sha256", serialize = FALSE)
-    }, character(1))
-    d <- audit_pool[sort(order(ranks)[seq_len(audit_n)]), ] %>%
-      mutate(set_id = i, position = row_number(),
-             baseline_quits = round(migrant_quits))
-    x <- log(d$baseline_quits + cc)
-    half1 <- drop(bits13 %*% x[1:13])
-    half2 <- drop(bits13 %*% x[14:26])
-    score <- round(abs(2 * (half1[lo] + half2[hi]) - sum(x)) / 13, 12)
-    kth <- ceiling(retain_fraction * length(score))
-    threshold <- sort(score, partial = kth)[kth]
-    eligible <- score <= threshold
-    accepted <- masks[eligible]
-    m <- length(accepted)
-
-    # Each row is a representative allocation; its complement is implicit.
-    Z <- sapply(bit, function(b) as.numeric(bitwAnd(accepted, b) != 0L))
-    ones <- colSums(Z)
-    marginal <- (ones + (m - ones)) / (2 * m)
-    same <- (m - outer(ones, ones, "+") + 2 * crossprod(Z)) / m
-    ij <- which(upper.tri(same), arr.ind = TRUE)
-    pair_p <- same[ij]
-    stopifnot(all(marginal == 0.5), all(diag(same) == 1))
-
-    if (i == 1L) {
-      write_csv(tibble(mask = sort(accepted)),
-                file.path(out, "example_allocations.csv.gz"))
-    }
-    list(
-      diagnostics = tibble(
-        set_id = i, possible_allocations = 2 * length(score),
-        eligible_allocations = 2 * m, retained_fraction = mean(eligible),
-        threshold = threshold,
-        mean_abs_imbalance_unrestricted = mean(score),
-        mean_abs_imbalance_constrained = mean(score[eligible]),
-        p95_abs_imbalance_unrestricted = unname(quantile(score, .95)),
-        p95_abs_imbalance_constrained = unname(quantile(score[eligible], .95)),
-        min_marginal = min(marginal), max_marginal = max(marginal),
-        min_pairwise_same = min(pair_p), max_pairwise_same = max(pair_p),
-        deterministic_pairs = sum(pair_p == 0 | pair_p == 1)),
-      sets = select(d, set_id, position, la_code, la_name, baseline_quits),
-      marginal = tibble(set_id = i, la_code = d$la_code,
-                        p_intervention = marginal),
-      pairwise = tibble(set_id = i, la_1 = d$la_code[ij[, 1]],
-                        la_2 = d$la_code[ij[, 2]], p_same_arm = pair_p))
-  }
-
-  audit <- lapply(seq_len(n_audit_sets), function(i) {
-    message("Auditing allocation set ", i)
-    audit_one(i)
-  })
-  diagnostics <- map_dfr(audit, "diagnostics")
-  write_csv(diagnostics, file.path(out, "allocation_audit.csv"))
-  write_csv(map_dfr(audit, "sets"), file.path(out, "audit_sets.csv"))
-  write_csv(map_dfr(audit, "marginal"), file.path(out, "marginal_probabilities.csv"))
-  write_csv(map_dfr(audit, "pairwise"), file.path(out, "pairwise_probabilities.csv"))
-  print(diagnostics, width = Inf)
-
-  # Decode an example allocation (and its complementary allocation):
-  # m <- read_csv(file.path(out, "example_allocations.csv.gz"),
-  #               show_col_types = FALSE)$mask[1]
-  # z <- as.integer(bitwAnd(as.integer(m), bit) != 0L)
-  # rbind(z, 1L - z)
-  # Positions correspond to set_id == 1 in audit_sets.csv.
-}
-
+# 7. Exact audit: 30 clusters, retaining the best-balanced 10% ------------
+if (run_audit) source("audit.R")
 writeLines(capture.output(sessionInfo()), file.path(out, "session_info.txt"))
+if (run_power && run_audit) source("reports.R")

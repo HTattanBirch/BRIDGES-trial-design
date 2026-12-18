@@ -3,7 +3,7 @@
 ## Rationale
 
 Baseline quit counts are strongly predictive of subsequent quit counts
-(correlations of 0.95–0.97 on the log scale). Given the relatively small
+(correlations of 0.95-0.97 on the log scale). Given the relatively small
 number of clusters in BRIDGES, unrestricted randomisation could result in
 substantial differences in baseline quit counts between trial arms.
 
@@ -14,7 +14,7 @@ analysis.
 
 ## Randomisation procedure
 
-We selected 20 sets of 26 local authorities from the 55 potential trial
+We selected 20 sets of 30 local authorities from the 55 potential trial
 services with available recent historical data. This allowed us to
 evaluate the procedure across different combinations of services rather
 than relying on a single example. Local authorities could appear in
@@ -22,8 +22,8 @@ more than one set.
 
 For each set, we:
 
-1. Enumerated all 10,400,600 possible allocations of 26 clusters to two
-   groups of 13.
+1. Enumerated all 155,117,520 possible allocations of 30 clusters to two
+   groups of 15.
 2. Calculated the absolute difference between trial arms in mean
    log-transformed baseline quit counts (log(count + 0.5)).
 3. Retained the 10% of allocations with the smallest differences,
@@ -33,6 +33,13 @@ In the trial, one allocation will be selected at random from the
 eligible allocations, with each allocation having an equal probability
 of selection.
 
+The checks were repeated under both the main and 25%-lower expected
+migrant-count scenarios, using the same sets of local authorities.
+Baseline counts were generated as integer binomial migrant counts
+within ethnic groups, as in the updated power simulation. The audit
+remains exact, using complementary allocations and cumulative counts
+to avoid constructing the full eligible-allocation matrix.
+
 ## Baseline balance and allocation probabilities
 
 Restricting randomisation reduces the number of possible allocations.
@@ -40,21 +47,22 @@ We therefore examined not only the improvement in baseline balance,
 but also whether the restriction resulted in unequal or overly
 dependent treatment allocation probabilities.
 
-| Diagnostic | Result across 20 sets |
-|---|---:|
-| Possible allocations per set | 10,400,600 |
-| Eligible allocations per set | 1,040,060–1,040,062 |
-| Probability of each LA receiving the intervention | 50% |
-| Probability of any two LAs being allocated to the same arm | 30.6–60.3% |
-| Pairs of LAs always allocated together or apart | 0 |
-| Mean absolute baseline imbalance: unrestricted | 0.2645 |
-| Mean absolute baseline imbalance: constrained | 0.0213 |
-| Reduction in mean absolute baseline imbalance | 92.0% |
+| Diagnostic | Main: result across 20 sets | Lower counts: result across 20 sets |
+|---|---|---|
+| Possible allocations per set | 155,117,520 | 155,117,520 |
+| Eligible allocations per set | 15,511,752-15,511,780 | 15,511,752-15,511,836 |
+| Probability of each LA receiving the intervention | 50% | 50% |
+| Probability of any two LAs being allocated to the same arm | 18.7-60.1% | 11.6-66.8% |
+| Pairs of LAs always allocated together or apart | 0 | 0 |
+| Mean absolute baseline imbalance: unrestricted | 0.2573 | 0.2590 |
+| Mean absolute baseline imbalance: constrained | 0.0208 | 0.0210 |
+| Reduction in mean absolute baseline imbalance | 91.9% | 91.9% |
 
 ### Does restricting randomisation improve baseline balance?
 
 Covariate-constrained randomisation reduced the mean absolute difference
-in log baseline quit counts between trial arms by 92%.
+in log baseline quit counts between trial arms by 91.9% in the main
+scenario and 91.9% in the lower-count scenario.
 
 ### Does each cluster have an equal probability of receiving the intervention?
 
@@ -65,17 +73,18 @@ intervention.
 
 ### Does the restriction make allocations overly dependent on one another?
 
-Under unrestricted randomisation of 26 clusters, the probability of
-any two clusters being allocated to the same arm is 48% (12/25).
+Under unrestricted randomisation of 30 clusters, the probability of
+any two clusters being allocated to the same arm is 48.3% (14/29).
 
 Under constrained randomisation, these probabilities varied between
-30.6% and 60.3%. Some pairs were therefore more or less likely to be
-allocated together, reflecting the restriction imposed to improve
-baseline balance.
+18.7% and 60.1% in the main scenario, and between 11.6% and
+66.8% in the lower-count scenario. Some pairs were therefore more
+or less likely to be allocated together, reflecting the restriction
+imposed to improve baseline balance.
 
 However, no pairs of local authorities were always allocated to the
-same or opposite arms, and more than one million possible allocations
-remained eligible in each of the 20 sets examined.
+same or opposite arms, and more than 15 million possible allocations
+remained eligible in each of the 20 sets examined in both scenarios.
 
 These findings indicate that substantial improvements in baseline
 balance can be achieved without excessively restricting treatment
@@ -92,14 +101,18 @@ allocations in each simulated trial, we sampled 1,000 pairs of
 allocations, each consisting of an allocation and its reverse, and
 retained the best-balanced 10%.
 
-| Analysis | Randomisation | Type I error | Coverage (RR=1) | Power (RR=1.36) | Coverage (RR=1.36) | Mean estimated RR (true RR=1.36) |
-|---|---|---:|---:|---:|---:|---:|
-| Unweighted ANCOVA | Unrestricted | 3.62% | 96.38% | 85.00% | 96.41% | 1.361 |
-| Unweighted ANCOVA | Constrained | 3.51% | 96.49% | 86.13% | 96.52% | 1.362 |
-| Inverse-variance-weighted ANCOVA | Unrestricted | 3.71% | 96.29% | 89.05% | 96.27% | 1.360 |
-| Inverse-variance-weighted ANCOVA | Constrained | 3.59% | 96.41% | 90.64% | 96.55% | 1.363 |
-| Negative binomial regression | Unrestricted | 3.98% | 96.02% | 87.99% | 96.04% | 1.363 |
-| Negative binomial regression | Constrained | 3.81% | 96.19% | 89.43% | 96.22% | 1.365 |
+| Analysis | Randomisation | Type I error | Coverage (RR=1) | Power (RR=1.38) | Coverage (RR=1.38) | Geometric mean estimated RR (true RR=1.38) |
+|---|---|---|---|---|---|---|
+| Unweighted ANCOVA | Unrestricted | 3.77% | 96.23% | 81.97% | 96.07% | 1.380 |
+| Unweighted ANCOVA | Constrained | 3.65% | 96.35% | 81.73% | 96.45% | 1.380 |
+| Inverse-variance-weighted ANCOVA | Unrestricted | 4.11% | 95.89% | 89.33% | 95.89% | 1.380 |
+| Inverse-variance-weighted ANCOVA | Constrained | 3.93% | 96.07% | 90.62% | 96.10% | 1.380 |
+| Negative binomial regression | Unrestricted | 4.00% | 96.00% | 87.23% | 95.98% | 1.382 |
+| Negative binomial regression | Constrained | 3.88% | 96.12% | 87.74% | 96.09% | 1.382 |
+
+The geometric mean estimated RR is calculated by averaging the estimated
+log RRs across successfully fitted trials and exponentiating the result.
+[Estimated RR summaries](results/rr_summary.csv).
 
 ### Does restricting randomisation affect statistical inference?
 
@@ -115,14 +128,25 @@ conditions.
 
 ### Does restricting randomisation improve power?
 
-Restricting randomisation improved power across all three analysis
-methods. For the proposed primary analysis (inverse-variance-weighted
-ANCOVA), power to detect a 36% increase in successful quits increased
-from 89.05% to 90.64%.
+Restricting randomisation improved power for weighted ANCOVA and
+negative binomial regression. For the proposed primary analysis (inverse-variance-weighted
+ANCOVA), power to detect a 38% increase in successful quits increased
+from 89.33% to 90.62%.
 
 The improvement in power was modest, as all analyses already adjusted
 for baseline quit counts. The principal benefit of constrained
 randomisation is protection against substantial baseline imbalances.
+
+### Lower migrant quit counts
+
+At the main-analysis MDE (RR=1.38, using its unrounded value), power for the primary
+constrained weighted analysis was 90.01% in the main scenario and
+85.98% with 25% lower expected migrant quit counts. In the
+lower-count scenario, type I error was 3.97% and null-effect coverage
+was 96.03%; coverage at the main-analysis MDE was 96.02%.
+The full results for all methods and both randomisation procedures
+are provided in the [sensitivity comparison](results/sensitivity.csv)
+and [simulation results](results/power.csv).
 
 ### Model fitting
 
@@ -142,7 +166,7 @@ Our findings support the use of covariate-constrained randomisation
 based on log-transformed baseline quit counts. The procedure:
 
 - Substantially improves baseline balance between trial arms.
-- Preserves over one million possible allocations with 26 clusters.
+- Preserves over 15 million possible allocations with 30 clusters.
 - Ensures that each cluster has an equal probability of receiving
   either intervention.
 - Avoids deterministic allocation of pairs of clusters.
@@ -150,7 +174,7 @@ based on log-transformed baseline quit counts. The procedure:
   analysis in simulations.
 - Provides a modest improvement in statistical power.
 
-The evaluation was based on 26 clusters. We will repeat the allocation
+The evaluation was based on 30 clusters. We will repeat the allocation
 diagnostics using the baseline quit counts and number of clusters
 actually recruited to BRIDGES. The final allocation will be selected
 at random by an independent statistician once recruitment and baseline
@@ -159,8 +183,8 @@ data collection are complete.
 ## Reproducibility
 
 We provide the data and code used to evaluate covariate-constrained
-randomisation, including the results for all 20 sets of 26 local
-authorities:
+randomisation, including the results for all 20 sets of 30 local
+authorities in each count scenario:
 
 - [Allocation-space diagnostics](results/allocation_audit.csv)
 - [Local authorities included in each of the 20 sets](results/audit_sets.csv)
@@ -171,9 +195,9 @@ authorities:
 - [Simulation results for power, bias, type I error and confidence interval coverage](results/power.csv)
 
 All results can be reproduced using the [analysis code](analysis.R),
-with the allocation-space evaluation in section 8.
+with the allocation-space evaluation in [audit.R](audit.R).
 
 For transparency, we provide the eligible allocations for one example
-set of 26 local authorities, demonstrating the proposed randomisation
-procedure using historical quit counts. Allocations are stored as
+set of 30 local authorities in the main scenario, demonstrating the proposed
+randomisation procedure using historical quit counts. Allocations are stored as
 complementary pairs in a compressed file to reduce file size.
