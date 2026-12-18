@@ -37,6 +37,9 @@ additional successful quits per month.
 
 When expected migrant quit counts are 25% lower, power at this same
 RR is 85.98%, compared with 90.01% in the main analysis.
+This suggests that the trial retains moderately high power even if
+fewer migrants attend services than expected, resulting in fewer
+successful migrant quits.
 
 ## Historical data
 
@@ -62,6 +65,12 @@ each local authority.
 This approach assumes that, within each ethnic group and local
 authority, the proportion of successful quitters born outside the UK
 is the same as the proportion of residents born outside the UK.
+
+Migrants may be under-represented among successful quitters within
+these groups. As a conservative sensitivity analysis, we therefore
+assumed expected migrant quit counts were 25% lower than these
+estimates at both baseline and follow-up, and evaluated power at
+the same intervention effect as in the main analysis.
 
 We retained fractional estimates rather than rounding them and excluded
 periods with incomplete or inconsistent counts.
