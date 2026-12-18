@@ -439,6 +439,152 @@ if (run_power) {
 }
 
 # 7. Exact audit: 30 clusters, retaining the best-balanced 10% ------------
-if (run_audit) source("audit.R")
+if (run_audit) {
+  # Exact balanced allocation audit, using complementary representatives.
+  # Split the bit masks into two halves and use prefix sums for pair counts.
+  # This avoids constructing a 7.8-million-by-30 allocation matrix.
+  exact_allocation_audit <- function(x, fraction = 0.1, example_path = NULL) {
+    n <- length(x)
+    stopifnot(n %% 2 == 0, n <= 30, n >= 4)
+    h <- n / 2L
+    small_masks <- 0:(2^h - 1L)
+    bits <- vapply(0:(h - 1L), function(j)
+      as.integer(bitwAnd(small_masks, bitwShiftL(1L, j)) != 0L), integer(length(small_masks)))
+    ones <- rowSums(bits)
+    groups <- lapply(seq_len(h), function(k) {
+      li <- which(ones == k & bits[, 1] == 1L)
+      ri <- which(ones == h - k)
+      if (!length(li) || !length(ri)) return(NULL)
+      rs <- drop(bits[ri, , drop = FALSE] %*% x[(h + 1L):n])
+      ord <- order(rs, small_masks[ri])
+      list(li = li, ri = ri[ord],
+           ls = drop(bits[li, , drop = FALSE] %*% x[seq_len(h)]), rs = rs[ord])
+    })
+    groups <- Filter(Negate(is.null), groups)
+    nrep <- as.integer(choose(n - 1, h - 1))
+    score <- numeric(nrep)
+    total <- sum(x)
+    at <- 0L
+    for (g in groups) {
+      for (start in seq(1L, length(g$ls), by = 256L)) {
+        ii <- start:min(start + 255L, length(g$ls))
+        v <- round(abs(2 * as.vector(outer(g$ls[ii], g$rs, "+")) - total) / h, 12)
+        score[at + seq_along(v)] <- v
+        at <- at + length(v)
+      }
+    }
+    stopifnot(at == nrep)
+    kth <- ceiling(fraction * nrep)
+    threshold <- sort(score, partial = kth)[kth]
+    eligible <- score <= threshold
+    m <- sum(eligible)
+    diagnostics <- c(possible_allocations = 2 * nrep,
+      eligible_allocations = 2 * m, retained_fraction = m / nrep,
+      threshold = threshold, mean_abs_imbalance_unrestricted = mean(score),
+      mean_abs_imbalance_constrained = mean(score[eligible]),
+      p95_abs_imbalance_unrestricted = unname(quantile(score, .95)),
+      p95_abs_imbalance_constrained = unname(quantile(score[eligible], .95)))
+    rm(score, eligible)
+    invisible(gc())
+
+    count_one <- numeric(n)
+    count_both <- matrix(0, n, n)
+    ij_right <- which(upper.tri(matrix(0, h, h)), arr.ind = TRUE)
+    m_check <- 0
+    if (!is.null(example_path)) {
+      con <- gzfile(example_path, "wt")
+      on.exit(close(con), add = TRUE)
+      writeLines("mask", con)
+    }
+    for (g in groups) {
+      L <- bits[g$li, , drop = FALSE]
+      R <- bits[g$ri, , drop = FALSE]
+      # R sums are sorted. Eligible R masks form an interval for each L mask.
+      # Half a score-rounding unit includes ties; boundary checks below use
+      # exactly the same rounded comparison as the exhaustive score vector.
+      radius <- h * (threshold + 0.5e-12) / 2
+      lo <- findInterval(total / 2 - g$ls - radius, g$rs, left.open = TRUE)
+      hi <- findInterval(total / 2 - g$ls + radius, g$rs)
+      score_at <- function(i, j) round(abs(2 * (g$ls[i] + g$rs[j]) - total) / h, 12)
+      for (i in seq_along(lo)) {
+        if (lo[i] > 0 && score_at(i, lo[i]) <= threshold) lo[i] <- lo[i] - 1L
+        if (lo[i] < length(g$rs) && score_at(i, lo[i] + 1L) > threshold && hi[i] > lo[i])
+          lo[i] <- lo[i] + 1L
+        if (hi[i] < length(g$rs) && score_at(i, hi[i] + 1L) <= threshold) hi[i] <- hi[i] + 1L
+        if (hi[i] > 0 && score_at(i, hi[i]) > threshold && hi[i] > lo[i]) hi[i] <- hi[i] - 1L
+      }
+      w <- pmax(hi - lo, 0L)
+      m_check <- m_check + sum(w)
+      prefix <- rbind(0, apply(R, 2, cumsum))
+      right_ones <- prefix[hi + 1L, , drop = FALSE] - prefix[lo + 1L, , drop = FALSE]
+      count_one[seq_len(h)] <- count_one[seq_len(h)] + colSums(L * w)
+      count_one[(h + 1L):n] <- count_one[(h + 1L):n] + colSums(right_ones)
+      count_both[seq_len(h), seq_len(h)] <-
+        count_both[seq_len(h), seq_len(h)] + crossprod(L, L * w)
+      cross <- crossprod(L, right_ones)
+      count_both[seq_len(h), (h + 1L):n] <- count_both[seq_len(h), (h + 1L):n] + cross
+      count_both[(h + 1L):n, seq_len(h)] <- count_both[(h + 1L):n, seq_len(h)] + t(cross)
+      right_both <- diag(colSums(right_ones), h)
+      for (j in seq_len(nrow(ij_right))) {
+        ij <- ij_right[j, ]
+        cp <- c(0, cumsum(R[, ij[1]] * R[, ij[2]]))
+        v <- sum(cp[hi + 1L] - cp[lo + 1L])
+        right_both[ij[1], ij[2]] <- right_both[ij[2], ij[1]] <- v
+      }
+      count_both[(h + 1L):n, (h + 1L):n] <- count_both[(h + 1L):n, (h + 1L):n] + right_both
+      if (!is.null(example_path)) {
+        masks <- unlist(lapply(which(w > 0), function(i) {
+          small_masks[g$li[i]] + 2^h * small_masks[g$ri[seq.int(lo[i] + 1L, hi[i])]]
+        }), use.names = FALSE)
+        writeLines(as.character(masks), con)
+      }
+    }
+    stopifnot(m_check == m)
+    same <- (m - outer(count_one, count_one, "+") + 2 * count_both) / m
+    marginal <- rep(0.5, n)  # Exact by complementary symmetry, not an estimate.
+    ij <- which(upper.tri(same), arr.ind = TRUE)
+    pair_p <- same[ij]
+    stopifnot(all(diag(same) == 1), all(pair_p >= 0 & pair_p <= 1))
+    diagnostics <- c(diagnostics, min_marginal = .5, max_marginal = .5,
+      min_pairwise_same = min(pair_p), max_pairwise_same = max(pair_p),
+      deterministic_pairs = sum(pair_p == 0 | pair_p == 1))
+    list(diagnostics = as_tibble_row(diagnostics), marginal = marginal,
+         pairwise = tibble(i = ij[, 1], j = ij[, 2], p_same_arm = pair_p))
+  }
+
+  # Run both count scenarios on the same 20 reproducibly selected LA sets.
+  audit_pool <- baseline_pool %>% arrange(la_code)
+  audit <- list()
+  for (scenario in names(migrant_factors)) {
+    for (i in seq_len(n_audit_sets)) {
+      message("Exact allocation audit: ", scenario, ", set ", i)
+      ranks <- vapply(paste0(i, ":", audit_pool$la_code), function(x)
+        digest::digest(x, algo = "sha256", serialize = FALSE), character(1))
+      idx <- sort(order(ranks)[seq_len(n_clusters)])
+      set.seed(seed + 100000L + i)
+      u <- matrix(runif(length(idx) * ncol(ethnicity_counts)), nrow = length(idx))
+      B <- rowSums(matrix(qbinom(u, ethnicity_counts[idx, , drop = FALSE],
+                     ethnicity_prob[idx, , drop = FALSE] * migrant_factors[[scenario]]),
+                     nrow = length(idx)))
+      d <- audit_pool[idx, ] %>% mutate(scenario = scenario, set_id = i,
+                                       position = row_number(), baseline_quits = B)
+      example <- if (scenario == "main" && i == 1L)
+        file.path(out, "example_allocations.csv.gz") else NULL
+      ans <- exact_allocation_audit(log(B + cc), retain_fraction, example)
+      audit[[length(audit) + 1L]] <- list(
+        diagnostics = bind_cols(tibble(scenario = scenario, set_id = i), ans$diagnostics),
+        sets = select(d, scenario, set_id, position, la_code, la_name, baseline_quits),
+        marginal = tibble(scenario = scenario, set_id = i, la_code = d$la_code,
+                          p_intervention = ans$marginal),
+        pairwise = tibble(scenario = scenario, set_id = i,
+          la_1 = d$la_code[ans$pairwise$i], la_2 = d$la_code[ans$pairwise$j],
+          p_same_arm = ans$pairwise$p_same_arm))
+    }
+  }
+  write_csv(map_dfr(audit, "diagnostics"), file.path(out, "allocation_audit.csv"))
+  write_csv(map_dfr(audit, "sets"), file.path(out, "audit_sets.csv"))
+  write_csv(map_dfr(audit, "marginal"), file.path(out, "marginal_probabilities.csv"))
+  write_csv(map_dfr(audit, "pairwise"), file.path(out, "pairwise_probabilities.csv"))
+}
 writeLines(capture.output(sessionInfo()), file.path(out, "session_info.txt"))
 if (run_power && run_audit) source("reports.R")

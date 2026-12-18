@@ -195,7 +195,7 @@ authorities in each count scenario:
 - [Simulation results for power, bias, type I error and confidence interval coverage](results/power.csv)
 
 All results can be reproduced using the [analysis code](analysis.R),
-with the allocation-space evaluation in [audit.R](audit.R).
+with the allocation-space evaluation in section 7.
 
 For transparency, we provide the eligible allocations for one example
 set of 30 local authorities in the main scenario, demonstrating the proposed
